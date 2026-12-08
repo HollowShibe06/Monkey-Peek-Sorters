@@ -1,0 +1,70 @@
+<table class="w-full text-left border-collapse">
+    <thead>
+        <tr class="text-slate-400 text-xs uppercase tracking-wider border-b border-slate-700/50 bg-slate-950/40">
+            <th class="py-3 px-6">Device ID</th>
+            <th class="py-3 px-6">Estado motor</th>
+            <th class="py-3 px-6">Falla</th>
+            <th class="py-3 px-6">Paquetes contados</th>
+            <th class="py-3 px-6">Ultima senal</th>
+            <th class="py-3 px-6">Comando pendiente</th>
+            <th class="py-3 px-6">Accion</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in sorters %}
+        <tr class="border-b border-slate-700/20 hover:bg-slate-950/30 transition-colors">
+            <td class="py-4 px-6 font-mono text-sm text-sky-400">{{ s["device_id"] }}</td>
+            <td class="py-4 px-6">
+                {% if s["motor_running"] %}
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/10 text-emerald-400 border border-emerald-400/30 px-2.5 py-1 text-xs font-medium">
+                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span> Corriendo
+                    </span>
+                {% else %}
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-500/10 text-slate-400 border border-slate-500/30 px-2.5 py-1 text-xs font-medium">
+                        <span class="h-1.5 w-1.5 rounded-full bg-slate-500"></span> Detenido
+                    </span>
+                {% endif %}
+            </td>
+            <td class="py-4 px-6">
+                {% if s["fault"] %}
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-red-500/10 text-red-400 border border-red-500/30 px-2.5 py-1 text-xs font-semibold">
+                        Falla activa
+                    </span>
+                {% else %}
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-sky-400/10 text-sky-400 border border-sky-400/30 px-2.5 py-1 text-xs font-medium">
+                        OK
+                    </span>
+                {% endif %}
+            </td>
+            <td class="py-4 px-6 text-sm text-slate-300 font-mono">{{ s["item_count"] }}</td>
+            <td class="py-4 px-6 text-slate-400 text-sm">{{ s["last_seen"] }}</td>
+            <td class="py-4 px-6 text-sm">
+                {% if s["pending_command"] %}
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-400/10 text-amber-300 border border-amber-400/30 px-2.5 py-1 text-xs font-medium">
+                        {{ s["pending_command"] }} (esperando ack)
+                    </span>
+                {% else %}
+                    <span class="text-slate-600">--</span>
+                {% endif %}
+            </td>
+            <td class="py-4 px-6">
+                <button
+                    class="bg-amber-500 hover:bg-amber-400 disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed text-slate-950 text-sm font-semibold px-3.5 py-1.5 rounded-lg transition-colors"
+                    hx-post="/api/sorters/{{ s['device_id'] }}/reset"
+                    hx-target="#sorters-table"
+                    hx-confirm="Confirmas que el area esta despejada y es seguro reiniciar {{ s['device_id'] }}?"
+                    {% if s["pending_command"] %}disabled{% endif %}
+                >
+                    Reiniciar
+                </button>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7" class="py-10 text-center text-slate-500">
+                Ningun sorter ha mandado telemetria todavia. Enciende el ESP32.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
